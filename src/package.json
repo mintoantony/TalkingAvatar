@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"esbuild reader.js --bundle --minify --outfile=../talking-robot.js"},"dependencies":{"cmu-pronouncing-dictionary":"3.0.0"},"devDependencies":{"esbuild":"0.24.2"}}

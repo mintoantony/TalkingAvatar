@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talking Avatar • 2D studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ee;color:#173331;font:17px/1.55 system-ui}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 6vw;border-bottom:1px solid #d5dad2;font-weight:700}
+header span{font-size:13px;font-weight:500}main{max-width:1060px;margin:6vh auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:5vw;padding:0 4vw}
+h1{font:normal clamp(44px,5vw,68px)/1.03 Georgia;margin:15px 0;letter-spacing:-.04em}
+small{font-weight:bold;color:#38776c;letter-spacing:2px}
+button{border:1px solid #b5c8c0;background:transparent;border-radius:24px;padding:10px 20px;font:600 15px system-ui;cursor:pointer;color:inherit;margin:4px 2px}
+button:hover{background:#e2ebe5}button[aria-pressed=true],#sample{background:#125b51;border-color:#125b51;color:white}
+textarea{display:block;background:white;color:inherit;font:inherit;padding:14px;width:100%;border:1px solid #ced7ce;border-radius:13px;margin:16px 0 10px}
+aside{background:radial-gradient(ellipse at 50% 36%,#e2ede3,#adcdbf);border-radius:180px 180px 28px 28px;min-height:410px;display:grid;place-items:center;padding:22px 0}
+talking-robot{--robot-width:min(330px,78vw)}
+@media(max-width:730px){main{display:flex;flex-direction:column;margin:18px auto}aside{width:100%;min-height:270px;order:-1}talking-robot{--robot-width:210px}}
+</style>
+<header>Talking Avatar <span>2D studio &nbsp; / &nbsp; 5.2</span></header>
+<main>
+<section><small>VOICE PREVIEW</small><h1>Check your<br>lip sync.</h1>
+<p id="article">Play the sample twice to compare timing. If the mouth moves early, increase the lip delay. If it moves late, reduce it.</p>
+<button data-id="male" aria-pressed="true">Alex</button><button data-id="female" aria-pressed="false">Maya</button><button id="options">All avatars &amp; voices</button>
+<textarea id="line" aria-label="Preview text" rows="3">Mum bought five blue balloons. Please pause, then say cheese.</textarea>
+<button id="sample">▶ Speak sample</button><button id="halt">Stop</button>
+<div style="margin-top:20px"><label for="offset">Lip delay</label> <output id="ms"></output><input style="width:100%;accent-color:#125b51" type="range" id="offset" min="0" max="600" step="10"><small id="mode" style="letter-spacing:0"></small></div></section>
+<aside><talking-robot target="#article" storage-key="2d-demo"></talking-robot></aside>
+</main>
+<script src="talking-robot.js"></script>
+<script>
+const robot=document.querySelector('talking-robot'),choices=document.querySelectorAll('[data-id]');
+const field=robot.shadowRoot.getElementById('avatar');
+function sync(){choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===field.value)))}
+try{if(!localStorage.getItem('talking-robot.preferences.v1:2d-demo'))robot.selectAvatar('male')}catch{robot.selectAvatar('male')}
+sync();field.addEventListener('change',sync);robot.shadowRoot.getElementById('settingsDialog').addEventListener('close',sync);
+choices.forEach(b=>b.onclick=()=>{robot.open();robot.selectAvatar(b.dataset.id);sync()});
+document.getElementById('options').onclick=()=>robot.showSettings();
+document.getElementById('sample').onclick=()=>{robot.open();robot.speak?.(document.getElementById('line').value)};
+document.getElementById('halt').onclick=()=>robot.stop?.();
+const el=id=>robot.shadowRoot.getElementById(id),offset=document.getElementById('offset');
+function refresh(){offset.value=el('delay').value;document.getElementById('ms').value=offset.value+' ms';document.getElementById('mode').textContent=el('timing').textContent}
+offset.oninput=()=>{el('delay').value=offset.value;el('delay').oninput();refresh()};
+offset.onchange=()=>el('save').click();
+new MutationObserver(refresh).observe(el('timing'),{subtree:true,childList:true,characterData:true});
+el('settingsDialog').addEventListener('close',refresh);refresh();
+</script></html>
